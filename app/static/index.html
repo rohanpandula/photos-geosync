@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoSync — Apple Photos &amp; Home Assistant Geotagger</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◎</div>
+      <div>
+        <h1>GeoSync</h1>
+        <p class="subtitle">Official PhotoKit + Permanent Home Assistant Track Review</p>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <div id="tracker-pill" class="pill pill-muted" title="Unraid NAS Permanent GPS Archiver">
+        <span class="dot"></span>
+        <span id="tracker-text">Checking NAS tracker…</span>
+      </div>
+      <div id="photos-pill" class="pill pill-muted" title="Apple Photos PhotoKit Permission">
+        <span class="dot"></span>
+        <span id="photos-text">Checking Photos API…</span>
+      </div>
+      <button id="btn-auth" class="btn btn-amber hidden">Grant Photos Access</button>
+    </div>
+
+    <div class="controls">
+      <select id="range-days" class="select">
+        <option value="5" selected>Last 5 days</option>
+        <option value="10">Last 10 days</option>
+        <option value="30">Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last 365 days</option>
+      </select>
+      <button id="btn-preview-track" class="btn btn-ghost" title="Plot archived GPS track without scanning Photos">Preview Track</button>
+      <button id="btn-scan" class="btn btn-primary">Scan &amp; Match Photos</button>
+      <a id="btn-gpx" class="btn btn-ghost" href="/api/export.gpx?days=5">GPX</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left pane: Map -->
+    <section class="map-pane">
+      <div id="map"></div>
+      <div class="map-style-toggle">
+        <button id="btn-tile-voyager" class="tile-btn active">Voyager</button>
+        <button id="btn-tile-dark" class="tile-btn">Dark</button>
+      </div>
+      <div class="map-legend">
+        <span><i class="swatch swatch-ha"></i> HA GPS Track</span>
+        <span><i class="swatch swatch-iphone"></i> iPhone Photo Anchor</span>
+        <span><i class="swatch swatch-high"></i> High Confidence</span>
+        <span><i class="swatch swatch-med"></i> Medium</span>
+        <span><i class="swatch swatch-low"></i> Ambiguous / Drag to Fix</span>
+      </div>
+      <div id="map-toast" class="toast hidden"></div>
+    </section>
+
+    <!-- Right pane: Review Queue -->
+    <aside class="review-pane">
+      <div class="tabs">
+        <button class="tab active" data-tab="proposals">Proposals <span id="badge-proposals" class="badge">0</span></button>
+        <button class="tab" data-tab="excluded">Excluded <span id="badge-excluded" class="badge">0</span></button>
+        <button class="tab" data-tab="rollbacks">Rollbacks <span id="badge-rollbacks" class="badge">0</span></button>
+      </div>
+
+      <div id="warnings-box" class="warnings hidden"></div>
+
+      <!-- Summary strip -->
+      <div id="summary-strip" class="summary-strip">
+        <div class="stat"><span class="stat-val" id="st-scanned">—</span><span class="stat-lbl">Scanned</span></div>
+        <div class="stat"><span class="stat-val" id="st-anchors">—</span><span class="stat-lbl">GPS Anchors</span></div>
+        <div class="stat"><span class="stat-val emerald" id="st-high">—</span><span class="stat-lbl">High</span></div>
+        <div class="stat"><span class="stat-val amber" id="st-med">—</span><span class="stat-lbl">Medium</span></div>
+        <div class="stat"><span class="stat-val rose" id="st-low">—</span><span class="stat-lbl">Ambiguous</span></div>
+      </div>
+
+      <!-- Proposals Tab -->
+      <div id="tab-proposals" class="tab-panel active">
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button class="fpill active" data-filter="all">All</button>
+            <button class="fpill" data-filter="high">High</button>
+            <button class="fpill" data-filter="medium">Medium</button>
+            <button class="fpill" data-filter="low">Ambiguous</button>
+            <button class="fpill" data-filter="selected">Selected</button>
+          </div>
+          <div class="select-actions">
+            <button id="btn-sel-high" class="link-btn">Select High</button>
+            <button id="btn-sel-none" class="link-btn">Clear</button>
+          </div>
+        </div>
+        <div id="proposals-list" class="card-list">
+          <div class="empty-state">
+            <h3>Ready to Inspect</h3>
+            <p>Your Home Assistant GPS track is already archived on your NAS. Once you approve Apple Photos permission, click <strong>Scan &amp; Match Photos</strong> to preview matches with zero writes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Excluded Tab -->
+      <div id="tab-excluded" class="tab-panel">
+        <div id="excluded-list" class="card-list">
+          <div class="empty-state">
+            <p>Screenshots, film scans (VueScan/NegPy), videos, and EXIF-less images are automatically excluded and listed here after a scan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rollbacks Tab -->
+      <div id="tab-rollbacks" class="tab-panel">
+        <div id="rollbacks-list" class="card-list">
+          <div class="empty-state"><p>No batches applied yet. Every applied batch creates an immutable rollback file here.</p></div>
+        </div>
+      </div>
+
+      <!-- Sticky Footer Actions -->
+      <footer class="action-bar">
+        <div class="selected-meta">
+          <span id="selected-count">0 selected</span>
+          <span class="safe-note">Never overwrites existing GPS</span>
+        </div>
+        <div class="action-buttons">
+          <button id="btn-canary" class="btn btn-ghost" disabled title="Apply to 1 single photo first to verify iCloud sync">Canary (1)</button>
+          <button id="btn-dryrun" class="btn btn-ghost" disabled title="Verify all PhotoKit safety guards without writing">Dry Run</button>
+          <button id="btn-apply" class="btn btn-emerald" disabled>Apply Approved</button>
+        </div>
+      </footer>
+    </aside>
+  </main>
+
+  <!-- Confirmation / Result Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 id="modal-title">Confirm Apply</h2>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-ghost">Cancel</button>
+        <button id="modal-confirm" class="btn btn-emerald">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  geosync-tracker:
+    build: .
+    container_name: geosync-tracker
+    restart: unless-stopped
+    ports:
+      - "8842:8842"
+    volumes:
+      - ./data:/data
+      # Optional: mount your icloudpd photos directory for zero-download EXIF lookup & Immich .xmp sidecars
+      - ${PHOTOS_HOST_DIR:-./photos}:/photos
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}

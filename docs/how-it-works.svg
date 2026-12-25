@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270" role="img" aria-label="How GeoSync combines iPhone photos and Home Assistant GPS history, previews matches on a map, and writes safely via Apple PhotoKit and optional XMP sidecars.">
+  <rect width="960" height="270" rx="14" fill="#0f1216"/>
+  <rect x="0.5" y="0.5" width="959" height="269" rx="14" fill="none" stroke="#2a313c"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif">
+    <!-- Column 1: Sources -->
+    <rect x="28" y="30" width="235" height="62" rx="10" fill="#161a20" stroke="#2a313c"/>
+    <circle cx="48" cy="61" r="6" fill="#38bdf8"/>
+    <text x="64" y="57" font-size="13" font-weight="650" fill="#e6ebf2">Home Assistant GPS</text>
+    <text x="64" y="75" font-size="11.5" fill="#8b96a8">Permanent SQLite NAS archiver</text>
+
+    <rect x="28" y="106" width="235" height="62" rx="10" fill="#161a20" stroke="#2a313c"/>
+    <circle cx="48" cy="137" r="6" fill="#f59e0b"/>
+    <text x="64" y="133" font-size="13" font-weight="650" fill="#e6ebf2">iPhone Photos (PhotoKit)</text>
+    <text x="64" y="151" font-size="11.5" fill="#8b96a8">Exact-moment photo anchors</text>
+
+    <rect x="28" y="182" width="235" height="62" rx="10" fill="#161a20" stroke="#2a313c"/>
+    <circle cx="48" cy="213" r="6" fill="#a78bfa"/>
+    <text x="64" y="209" font-size="13" font-weight="650" fill="#e6ebf2">icloudpd Archive (optional)</text>
+    <text x="64" y="227" font-size="11.5" fill="#8b96a8">Zero-download EXIF enrichment</text>
+
+    <!-- Arrows to Center -->
+    <g stroke="#4b5563" stroke-width="1.8" fill="none">
+      <path d="M263 61 C305 61, 305 118, 344 118"/>
+      <path d="M263 137 L344 137"/>
+      <path d="M263 213 C305 213, 305 156, 344 156"/>
+    </g>
+
+    <!-- Column 2: Matcher & Review Studio -->
+    <rect x="348" y="48" width="268" height="174" rx="12" fill="#18202a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="370" y="78" font-size="14" font-weight="700" fill="#e6ebf2">GeoSync Review Studio</text>
+    <text x="370" y="100" font-size="12" fill="#94a3b8">• Dwell-aware timestamp matching</text>
+    <text x="370" y="121" font-size="12" fill="#94a3b8">• Shared Library outlier rejection</text>
+    <text x="370" y="142" font-size="12" fill="#94a3b8">• Excludes screenshots &amp; film scans</text>
+    <text x="370" y="163" font-size="12" fill="#94a3b8">• Interactive map + draggable pins</text>
+    <text x="370" y="184" font-size="12" fill="#10b981">• Canary (1), Dry Run &amp; Rollback</text>
+    <text x="370" y="206" font-size="11" fill="#64748b">127.0.0.1:8790 · read-only until Apply</text>
+
+    <!-- Arrows to Outputs -->
+    <g stroke="#10b981" stroke-width="1.8" fill="none">
+      <path d="M616 112 C655 112, 655 86, 692 86"/>
+      <path d="M616 158 C655 158, 655 184, 692 184"/>
+    </g>
+
+    <!-- Column 3: Safe Outputs -->
+    <rect x="696" y="42" width="236" height="88" rx="10" fill="#161a20" stroke="#10b981"/>
+    <text x="716" y="68" font-size="13" font-weight="650" fill="#e6ebf2">Apple Photos (PhotoKit)</text>
+    <text x="716" y="88" font-size="11.5" fill="#94a3b8">PHAssetChangeRequest.location</text>
+    <text x="716" y="106" font-size="11.5" fill="#6ee7b7">Syncs via iCloud · never overwrites</text>
+
+    <rect x="696" y="144" width="236" height="88" rx="10" fill="#161a20" stroke="#2a313c"/>
+    <text x="716" y="170" font-size="13" font-weight="650" fill="#e6ebf2">NAS / Immich Sidecars</text>
+    <text x="716" y="190" font-size="11.5" fill="#94a3b8">Optional .xmp next to originals</text>
+    <text x="716" y="208" font-size="11.5" fill="#94a3b8">Original file bytes stay untouched</text>
+  </g>
+</svg>
